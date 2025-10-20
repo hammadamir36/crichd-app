@@ -1,0 +1,903 @@
+<!-- Templates/view.html -->
+<!doctype html>
+<html lang="en" data-theme>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watching {{ name }}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://unpkg.com/feather-icons"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --nav-bg: rgba(0, 0, 0, 0.95);
+      --text: #ffffff;
+      --primary: #0d6efd;
+      --secondary: #6c757d;
+      --accent: #dc3545;
+      --success: #198754;
+      --warning: #ffc107;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --shadow: rgba(0, 0, 0, 0.5);
+    }
+    
+    html[data-theme="dark"] {
+      --bg: #0a0a0a;
+      --nav-bg: rgba(10, 10, 10, 0.95);
+      --text: #e9ecef;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.15);
+    }
+    
+    * {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    body, html {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Roboto', sans-serif;
+      overflow-x: hidden;
+      height: 100%;
+    }
+    
+    body {
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(13, 110, 253, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(220, 53, 69, 0.1) 0%, transparent 50%);
+    }
+    
+    /* Enhanced Navbar */
+    .navbar {
+      background: var(--nav-bg) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.8rem 0;
+    }
+    
+    .navbar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(13, 110, 253, 0.05), transparent);
+      pointer-events: none;
+    }
+    
+    .navbar-brand-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--text);
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    
+    .btn-back {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0.5rem 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-back:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(13, 110, 253, 0.3);
+    }
+    
+    .mode-toggle {
+      cursor: pointer;
+      color: var(--text);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+    }
+    
+    .mode-toggle:hover {
+      background: var(--primary);
+      transform: rotate(180deg) scale(1.1);
+      box-shadow: 0 8px 25px rgba(13, 110, 253, 0.3);
+    }
+    
+    /* Stream Container */
+    .stream-container {
+      position: fixed;
+      top: 70px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+    
+    .stream-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    
+    .stream-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0;
+    }
+    
+    .stream-controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    
+    .stream-selector {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.4rem 0.8rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 150px;
+    }
+    
+    .stream-selector:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .fullscreen-btn {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+    }
+    
+    .fullscreen-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .stream-wrapper {
+      flex: 1;
+      position: relative;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    
+    .stream-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: #000;
+    }
+    
+    /* Loading States */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+    
+    .loading-spinner {
+      width: 60px;
+      height: 60px;
+      border: 4px solid rgba(13, 110, 253, 0.3);
+      border-left: 4px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 1rem;
+    }
+    
+    .loading-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .loading-subtitle {
+      font-size: 0.9rem;
+      color: var(--secondary);
+      text-align: center;
+      max-width: 90%;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    /* Error States */
+    .error-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+    
+    .error-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #ff8a80);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
+    }
+    
+    .error-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    
+    .error-message {
+      font-size: 1rem;
+      color: var(--secondary);
+      text-align: center;
+      margin-bottom: 2rem;
+      max-width: 400px;
+    }
+    
+    .retry-btn {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      border: none;
+      color: white;
+      padding: 0.75rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .retry-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(13, 110, 253, 0.4);
+    }
+    
+    /* Source Info */
+    .source-info {
+      position: absolute;
+      top: 0rem;
+      right: 3.2rem;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 8px;
+      padding: 0.5rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+    
+    .source-info.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .stream-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      
+      .stream-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      
+      .navbar-brand-text {
+        font-size: 1rem;
+      }
+      
+      .source-info {
+        position: static;
+        margin: 0.5rem 0;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .stream-container {
+        top: 60px;
+      }
+      
+      .navbar {
+        padding: 0.5rem 0;
+      }
+      
+      .stream-header {
+        padding: 0.75rem;
+      }
+      
+      .error-title {
+        font-size: 1.2rem;
+      }
+      
+      .error-message {
+        font-size: 0.9rem;
+      }
+      
+      .stream-selector {
+        min-width: 120px;
+        font-size: 0.8rem;
+      }
+    }
+    
+    /* Fullscreen styles */
+    .fullscreen-active {
+      background: #000 !important;
+    }
+    
+    .fullscreen-active .stream-frame {
+      object-fit: contain;
+    }
+    
+    /* Auto-hide controls */
+    .auto-hide-controls {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    
+    .stream-container:hover .auto-hide-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    /* Source option styling */
+    .source-option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .source-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6c757d;
+    }
+    
+    .source-status.active {
+      background: var(--success);
+      box-shadow: 0 0 5px var(--success);
+    }
+    
+    .source-status.failed {
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container-fluid d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn-back">
+          <i data-feather="arrow-left"></i>
+          Back to Hub
+        </a>
+        <span class="navbar-brand-text">{{ name }}</span>
+      </div>
+      
+      <div class="d-flex align-items-center gap-2">
+        <div class="d-none d-md-block">
+          <small class="text-muted">
+            <i data-feather="wifi" style="width: 16px; height: 16px;"></i>
+            Live Stream
+          </small>
+        </div>
+        <i id="modeToggle" data-feather="sun" class="mode-toggle"></i>
+      </div>
+    </div>
+  </nav>
+
+  <div class="stream-container">
+    <div class="stream-header">
+      <h1 class="stream-title">{{ name }} - Live Cricket Stream</h1>
+      
+      <div class="stream-controls">
+        <select class="stream-selector" id="sourceSelector">
+          <option value="">Select Source...</option>
+          </select>
+        
+        <button class="fullscreen-btn" id="fullscreenBtn" title="Toggle Fullscreen">
+          <i data-feather="maximize"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="stream-wrapper" id="streamWrapper">
+      <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text" id="loadingText">Loading Cricket Stream...</div>
+        <div class="loading-subtitle" id="loadingSubtitle">Connecting to source...</div>
+      </div>
+
+      <div class="error-overlay" id="errorOverlay" style="display: none;">
+        <div class="error-icon">
+          <i data-feather="alert-triangle" style="width: 40px; height: 40px; color: white;"></i>
+        </div>
+        <div class="error-title">Stream Unavailable</div>
+        <div class="error-message" id="errorMessage">
+          We're having trouble connecting to the stream. This might be due to high traffic or temporary issues.
+        </div>
+        <button class="retry-btn" id="retryBtn">
+          <i data-feather="refresh-cw"></i>
+          Retry Connection
+        </button>
+      </div>
+
+      <iframe 
+        id="streamFrame" 
+        class="stream-frame" 
+        allowfullscreen
+        allow="autoplay; fullscreen; picture-in-picture"
+        style="display: none;">
+      </iframe>
+
+      <div class="source-info" id="sourceInfo">
+        <i data-feather="server" style="width: 16px; height: 16px;"></i>
+        <span>Source: Loading...</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STREAM_SOURCES = {
+      "Sky Sports Cricket": [
+        "https://soplay.pro/embed2.php?id=skysp2", 
+        "https://thedaddy.to/embed/stream-65.php"
+      ],
+      "Willow": [
+        "https://soplay.pro/embed2.php?id=willow", 
+        "https://thedaddy.to/embed/stream-346.php"
+      ],
+      "Willow Extra": [
+        "https://thedaddy.to/embed/stream-598.php"
+      ],
+      "T Sports": [
+        "https://soplay.pro/embed2.php?id=gtv"
+      ],
+      "Sony Sports Ten 1": [
+        "https://soplay.pro/embed2.php?id=ten1"
+      ],
+      "Sony Sports Ten 2": [
+        "https://soplay.pro/embed2.php?id=ten2"
+      ],
+      "Sony Sports Ten 3": [
+        "https://soplay.pro/embed2.php?id=ten3"
+      ],
+      "Star Sports 1": [
+        "https://soplay.pro/embed2.php?id=starsp", 
+        "https://thedaddy.to/embed/stream-267.php"
+      ],
+      "Star Sports 2": [
+        "https://soplay.pro/embed2.php?id=starsp2"
+      ],
+      "Star Sports Hindi": [
+        "https://soplay.pro/embed2.php?id=starsp3", 
+        "https://thedaddy.to/embed/stream-268.php"
+      ],
+      "A Sports": [
+        "https://soplay.pro/embed2.php?id=asports"
+      ],
+      "Ten Sports": [
+        "https://thedaddy.to/embed/stream-741.php", 
+        "https://soplay.pro/embed2.php?id=tensp"
+      ]
+    };
+  </script>
+
+  <script>
+    // Initialize Feather Icons
+    feather.replace();
+    
+    // Enhanced Stream Manager
+    class StreamManager {
+      constructor() {
+        this.streamFrame = document.getElementById('streamFrame');
+        this.loadingOverlay = document.getElementById('loadingOverlay');
+        this.errorOverlay = document.getElementById('errorOverlay');
+        // Removed qualityIndicator and connectionStatus from constructor
+        this.sourceInfo = document.getElementById('sourceInfo');
+        // Removed qualitySelector from constructor
+        this.sourceSelector = document.getElementById('sourceSelector');
+        this.fullscreenBtn = document.getElementById('fullscreenBtn');
+        this.retryBtn = document.getElementById('retryBtn');
+        this.streamWrapper = document.getElementById('streamWrapper');
+        this.loadingText = document.getElementById('loadingText');
+        this.loadingSubtitle = document.getElementById('loadingSubtitle');
+        this.errorMessage = document.getElementById('errorMessage');
+        
+        this.channelName = "{{ name }}";
+        this.streamSources = STREAM_SOURCES[this.channelName] || [];
+        this.sourceStatus = {};
+        this.currentSourceIndex = -1;
+        this.loadTimeout = null;
+        // Removed connectionCheckInterval from constructor
+        this.isFullscreen = false;
+        
+        this.init();
+      }
+      
+      init() {
+        this.setupEventListeners();
+        this.populateSourceSelector();
+        
+        if (this.streamSources.length > 0) {
+          this.loadNextSource();
+        } else {
+          this.showError("No sources available for this channel");
+        }
+      }
+      
+      setupEventListeners() {
+        // Stream load events
+        this.streamFrame.addEventListener('load', () => {
+          this.onStreamLoad();
+        });
+        
+        this.streamFrame.addEventListener('error', () => {
+          this.onStreamError();
+        });
+        
+        // Source selector
+        this.sourceSelector.addEventListener('change', (e) => {
+          this.loadSpecificSource(parseInt(e.target.value));
+        });
+        
+        // Quality selector removed as requested
+        
+        // Fullscreen toggle
+        this.fullscreenBtn.addEventListener('click', () => {
+          this.toggleFullscreen();
+        });
+        
+        // Retry button
+        this.retryBtn.addEventListener('click', () => {
+          this.retryConnection();
+        });
+        
+        // Fullscreen change events
+        document.addEventListener('fullscreenchange', () => {
+          this.onFullscreenChange();
+        });
+        
+        // Auto-hide controls
+        let hideTimer;
+        this.streamWrapper.addEventListener('mousemove', () => {
+          this.showControls();
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            this.hideControls();
+          }, 3000);
+        });
+      }
+      
+      populateSourceSelector() {
+        this.sourceSelector.innerHTML = '';
+        
+        // Add options for each source
+        this.streamSources.forEach((source, index) => {
+          const option = document.createElement('option');
+          option.value = index;
+          
+          const domain = this.getDomainFromUrl(source);
+          option.innerHTML = `
+            <div class="source-option">
+              <span class="source-status" id="sourceStatus${index}"></span>
+              <span>${domain}</span>
+            </div>
+          `;
+          
+          this.sourceSelector.appendChild(option);
+          this.sourceStatus[index] = 'pending';
+        });
+      }
+      
+      getDomainFromUrl(url) {
+        try {
+          const parsed = new URL(url);
+          return parsed.hostname.replace('www.', '');
+        } catch (e) {
+          return 'Unknown Source';
+        }
+      }
+      
+      updateSourceStatus(index, status) {
+        this.sourceStatus[index] = status;
+        const statusElement = document.getElementById(`sourceStatus${index}`);
+        if (statusElement) {
+          statusElement.className = 'source-status';
+          if (status === 'active') {
+            statusElement.classList.add('active');
+          } else if (status === 'failed') {
+            statusElement.classList.add('failed');
+          }
+        }
+      }
+      
+      loadNextSource() {
+        // Find next available source
+        const nextIndex = this.streamSources.findIndex((_, index) => 
+          this.sourceStatus[index] !== 'failed' && index > this.currentSourceIndex
+        );
+        
+        if (nextIndex >= 0) {
+          this.currentSourceIndex = nextIndex;
+          this.loadSource(this.currentSourceIndex);
+        } else {
+          // Try the first available source if we reached the end
+          const firstIndex = this.streamSources.findIndex((_, index) => 
+            this.sourceStatus[index] !== 'failed'
+          );
+          
+          if (firstIndex >= 0) {
+            this.currentSourceIndex = firstIndex;
+            this.loadSource(this.currentSourceIndex);
+          } else {
+            this.showError("All sources failed to load");
+          }
+        }
+      }
+      
+      loadSpecificSource(index) {
+        if (index >= 0 && index < this.streamSources.length) {
+          this.currentSourceIndex = index;
+          this.loadSource(index);
+        }
+      }
+      
+      loadSource(index) {
+        this.showLoading();
+        this.updateSourceStatus(index, 'loading');
+        this.sourceSelector.value = index;
+        
+        let sourceUrl = this.streamSources[index];
+        // Append &mute=0 to the URL to ensure the stream is unmuted
+        if (sourceUrl.includes('?')) {
+            sourceUrl += '&mute=0';
+        } else {
+            sourceUrl += '?mute=0';
+        }
+
+        this.streamFrame.src = sourceUrl;
+        this.streamFrame.style.display = 'block';
+        
+        const domain = this.getDomainFromUrl(sourceUrl);
+        this.loadingText.textContent = `Loading ${this.channelName} Stream`;
+        this.loadingSubtitle.textContent = `Connecting to ${domain}...`;
+        
+        this.sourceInfo.querySelector('span').textContent = `Source: ${domain}`;
+        this.sourceInfo.classList.add('show');
+        
+        // Set loading timeout
+        clearTimeout(this.loadTimeout);
+        this.loadTimeout = setTimeout(() => {
+          this.onStreamError();
+        }, 15000); // 15 seconds timeout
+      }
+      
+      onStreamLoad() {
+        clearTimeout(this.loadTimeout);
+        this.hideLoading();
+        // Removed showQualityIndicator() and showConnectionStatus()
+        this.updateSourceStatus(this.currentSourceIndex, 'active');
+        
+        // Auto-hide indicators after 3 seconds
+        setTimeout(() => {
+          this.hideIndicators();
+        }, 3000);
+      }
+      
+      onStreamError() {
+        clearTimeout(this.loadTimeout);
+        this.hideLoading();
+        this.updateSourceStatus(this.currentSourceIndex, 'failed');
+        
+        if (this.streamSources.length > 1 && this.currentSourceIndex < this.streamSources.length - 1) {
+          this.loadNextSource();
+        } else {
+          const domain = this.getDomainFromUrl(this.streamSources[this.currentSourceIndex]);
+          this.showError(`Failed to load stream from ${domain}`);
+        }
+      }
+      
+      showLoading() {
+        this.loadingOverlay.style.display = 'flex';
+        this.errorOverlay.style.display = 'none';
+      }
+      
+      hideLoading() {
+        this.loadingOverlay.style.display = 'none';
+      }
+      
+      showError(message) {
+        this.errorOverlay.style.display = 'flex';
+        this.errorMessage.textContent = message || "We're having trouble connecting to the stream. This might be due to high traffic or temporary issues.";
+      }
+      
+      hideError() {
+        this.errorOverlay.style.display = 'none';
+      }
+      
+      // Removed showQualityIndicator() and changeQuality()
+      
+      // Removed showConnectionStatus() and updateConnectionStatus() methods
+      
+      hideIndicators() {
+        // Removed qualityIndicator.classList.remove('show') and connectionStatus.classList.remove('show')
+      }
+      
+      toggleFullscreen() {
+        if (!this.isFullscreen) {
+          this.streamWrapper.requestFullscreen().catch(err => {
+            console.log('Fullscreen failed:', err);
+          });
+        } else {
+          document.exitFullscreen();
+        }
+      }
+      
+      onFullscreenChange() {
+        this.isFullscreen = !!document.fullscreenElement;
+        const icon = this.fullscreenBtn.querySelector('i');
+        
+        if (this.isFullscreen) {
+          icon.setAttribute('data-feather', 'minimize');
+          document.body.classList.add('fullscreen-active');
+        } else {
+          icon.setAttribute('data-feather', 'maximize');
+          document.body.classList.remove('fullscreen-active');
+        }
+        
+        feather.replace();
+      }
+      
+      retryConnection() {
+        this.hideError();
+        // Reload the current source
+        this.loadSource(this.currentSourceIndex);
+      }
+      
+      // Removed startConnectionMonitoring() and checkConnection()
+      
+      showControls() {
+        document.querySelector('.stream-header').classList.remove('auto-hide-controls');
+        // Removed qualityIndicator.classList.add('show') and connectionStatus.classList.add('show')
+        this.sourceInfo.classList.add('show');
+      }
+      
+      hideControls() {
+        if (this.isFullscreen) {
+          document.querySelector('.stream-header').classList.add('auto-hide-controls');
+          // Removed qualityIndicator.classList.remove('show') and connectionStatus.classList.remove('show')
+          this.sourceInfo.classList.remove('show');
+        }
+      }
+    }
+    
+    // Theme Toggle
+    (function() {
+      const root = document.documentElement;
+      const toggle = document.getElementById('modeToggle');
+      const key = 'theme-preference';
+      let theme = localStorage.getItem(key) || 'light';
+      
+      root.setAttribute('data-theme', theme);
+      toggle.setAttribute('data-feather', theme === 'light' ? 'sun' : 'moon');
+      feather.replace();
+      
+      toggle.addEventListener('click', () => {
+        theme = theme === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', theme);
+        localStorage.setItem(key, theme);
+        toggle.setAttribute('data-feather', theme === 'light' ? 'sun' : 'moon');
+        feather.replace();
+      });
+    })();
+    
+    // Initialize Stream Manager
+    document.addEventListener('DOMContentLoaded', () => {
+      const streamManager = new StreamManager();
+      // Removed streamManager.startConnectionMonitoring()
+    });
+  </script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
